@@ -1,0 +1,272 @@
+// Pro-shooter HUD layer: crosshair, hit markers, ammo panel, weapon slots,
+// integrity bar, streak banners. Hidden until the game starts; the
+// crosshair additionally only shows while on foot (CombatHud.js toggles).
+
+.crosshair
+    display none
+    position absolute
+    left 50%
+    top 50%
+    width 28px
+    height 28px
+    margin -14px 0 0 -14px
+    pointer-events none
+    z-index 3
+
+    &.is-visible
+        display block
+
+    .arm
+        position absolute
+        background alpha(#ffffff, 0.9)
+        box-shadow 0 0 4px alpha(#000000, 0.6)
+        transition transform 0.12s ease-out
+
+        &.top, &.bottom
+            left 50%
+            width 2px
+            height 7px
+            margin-left -1px
+
+        &.left, &.right
+            top 50%
+            width 7px
+            height 2px
+            margin-top -1px
+
+        &.top
+            top 0
+        &.bottom
+            bottom 0
+        &.left
+            left 0
+        &.right
+            right 0
+
+    .dot
+        position absolute
+        left 50%
+        top 50%
+        width 3px
+        height 3px
+        margin -1.5px 0 0 -1.5px
+        border-radius 50%
+        background alpha(#ffffff, 0.95)
+
+    &.is-kicking
+        .arm.top
+            animation crosshair-kick-y 0.18s ease-out
+        .arm.bottom
+            animation crosshair-kick-y-inv 0.18s ease-out
+        .arm.left
+            animation crosshair-kick-x 0.18s ease-out
+        .arm.right
+            animation crosshair-kick-x-inv 0.18s ease-out
+
+    .hit-marker
+        position absolute
+        inset 0
+        opacity 0
+
+        .tick
+            position absolute
+            width 8px
+            height 2px
+            background #ffffff
+
+            &.tl
+                left -6px
+                top -3px
+                transform rotate(45deg)
+            &.tr
+                right -6px
+                top -3px
+                transform rotate(-45deg)
+            &.bl
+                left -6px
+                bottom -3px
+                transform rotate(-45deg)
+            &.br
+                right -6px
+                bottom -3px
+                transform rotate(45deg)
+
+        &.is-active
+            animation hit-marker-pop 0.25s ease-out
+
+        &.is-kill .tick
+            background #ff4a4a
+            box-shadow 0 0 6px #ff4a4a
+
+@keyframes crosshair-kick-y
+    30%
+        transform translateY(-4px)
+@keyframes crosshair-kick-y-inv
+    30%
+        transform translateY(4px)
+@keyframes crosshair-kick-x
+    30%
+        transform translateX(-4px)
+@keyframes crosshair-kick-x-inv
+    30%
+        transform translateX(4px)
+
+@keyframes hit-marker-pop
+    0%
+        opacity 1
+        transform scale(1.4)
+    100%
+        opacity 0
+        transform scale(1)
+
+.ammo-panel
+    display none
+    position absolute
+    right 20px
+    bottom 20px
+    z-index 2
+    padding 12px 18px
+    min-width 150px
+    text-align right
+    border-radius 10px
+    background alpha(#100022, 0.55)
+    border 1px solid alpha(#2de6c4, 0.3)
+    color #ffffff
+    user-select none
+
+    html.is-started &
+        display block
+
+    html.is-photo-mode &,
+    html.input-filter-menu &,
+    html.input-filter-modal &
+        display none
+
+    .weapon
+        font-size 0.7rem
+        font-weight 900
+        letter-spacing 1px
+        color #2de6c4
+
+    .counts
+        line-height 1.1
+
+        .mag
+            font-size 2rem
+            font-weight 900
+
+        .reserve
+            font-size 0.9rem
+            opacity 0.7
+
+    &.is-reloading .weapon
+        color #ffd23f
+
+    &.is-empty .counts .mag
+        color #ff4a4a
+
+    .slots
+        margin-top 8px
+        display flex
+        justify-content flex-end
+        gap 6px
+
+        .slot
+            width 26px
+            height 26px
+            border-radius 6px
+            border 1px solid alpha(#ffffff, 0.15)
+            background alpha(#ffffff, 0.05)
+            color alpha(#ffffff, 0.3)
+            font-size 0.7rem
+            font-weight 900
+            cursor default
+
+            &.is-owned
+                border-color alpha(#2de6c4, 0.45)
+                color alpha(#ffffff, 0.85)
+                cursor pointer
+
+            &.is-current
+                background alpha(#2de6c4, 0.25)
+                border-color #2de6c4
+                color #ffffff
+
+.integrity-panel
+    display none
+    position absolute
+    left 20px
+    bottom 20px
+    z-index 2
+    padding 10px 16px
+    min-width 200px
+    border-radius 10px
+    background alpha(#100022, 0.55)
+    border 1px solid alpha(#ff8a3d, 0.3)
+    color #ffffff
+    user-select none
+
+    html.is-started &
+        display block
+
+    html.is-photo-mode &,
+    html.input-filter-menu &,
+    html.input-filter-modal &
+        display none
+
+    .label
+        font-size 0.65rem
+        font-weight 900
+        letter-spacing 1px
+        opacity 0.8
+
+    .bar
+        margin-top 6px
+        width 100%
+        height 7px
+        border-radius 4px
+        background alpha(#ffffff, 0.12)
+        overflow hidden
+
+        .fill
+            width 100%
+            height 100%
+            border-radius 4px
+            background linear-gradient(90deg, #ff5fa8, #ffd23f)
+            transform-origin 0 50%
+            transition transform 0.25s
+
+            &.is-low
+                background linear-gradient(90deg, #ff2e4a, #ff8a3d)
+
+.streak-banner
+    position absolute
+    left 50%
+    top 22%
+    transform translateX(-50%)
+    z-index 4
+    font-family "Amatic SC", sans-serif
+    font-size 2.6rem
+    font-weight 700
+    letter-spacing 3px
+    color #ffd23f
+    text-shadow 0 0 18px alpha(#ff8a3d, 0.8), 0 2px 8px alpha(#000000, 0.6)
+    opacity 0
+    pointer-events none
+
+    &.is-active
+        animation streak-banner-pop 1.8s ease-out
+
+@keyframes streak-banner-pop
+    0%
+        opacity 0
+        transform translateX(-50%) scale(0.6)
+    12%
+        opacity 1
+        transform translateX(-50%) scale(1.15)
+    22%
+        transform translateX(-50%) scale(1)
+    75%
+        opacity 1
+    100%
+        opacity 0

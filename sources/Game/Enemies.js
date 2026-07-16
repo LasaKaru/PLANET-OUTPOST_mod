@@ -293,6 +293,7 @@ export class Enemies
                 {
                     enemy.hp -= damage
                     enemy.flash = 0.15
+                    this.game.combatHud?.onHit()
 
                     if(enemy.hp <= 0)
                         this.kill(enemy)
@@ -329,6 +330,7 @@ export class Enemies
                     enemy.hp -= damage
                     enemy.flash = 0.15
                     hitCount++
+                    this.game.combatHud?.onHit()
 
                     if(enemy.hp <= 0)
                         this.kill(enemy)
@@ -374,7 +376,9 @@ export class Enemies
         this.game.missions.addCash(this.killReward)
         this.game.missions.notifyKill()
         this.game.achievements.addProgress('kills')
-        this.game.resources?.onDroneKilled()
+        this.game.inventory?.onDroneKilled()
+        this.game.character?.grantAmmo()
+        this.game.combatHud?.onKill()
 
         // Camp cleared?
         const alive = enemy.camp.enemies.filter((item) => item.state !== Enemies.STATE_DEAD)

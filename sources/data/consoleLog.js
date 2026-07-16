@@ -1,28 +1,28 @@
 import * as THREE from 'three/webgpu'
 
 const text = `
-███╗   ██╗███████╗ ██████╗ ███╗   ██╗
-████╗  ██║██╔════╝██╔═══██╗████╗  ██║
-██╔██╗ ██║█████╗  ██║   ██║██╔██╗ ██║
-██║╚██╗██║██╔══╝  ██║   ██║██║╚██╗██║
-██║ ╚████║███████╗╚██████╔╝██║ ╚████║
-╚═╝  ╚═══╝╚══════╝ ╚═════╝ ╚═╝  ╚═══╝
+██████╗ ██╗      █████╗ ███╗   ██╗███████╗████████╗
+██╔══██╗██║     ██╔══██╗████╗  ██║██╔════╝╚══██╔══╝
+██████╔╝██║     ███████║██╔██╗ ██║█████╗     ██║
+██╔═══╝ ██║     ██╔══██║██║╚██╗██║██╔══╝     ██║
+██║     ███████╗██║  ██║██║ ╚████║███████╗   ██║
+╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝   ╚═╝
 
-██╗  ██╗ █████╗ ██╗   ██╗ ██████╗  ██████╗
-██║  ██║██╔══██╗██║   ██║██╔═══██╗██╔════╝
-███████║███████║██║   ██║██║   ██║██║
-██╔══██║██╔══██║╚██╗ ██╔╝██║   ██║██║
-██║  ██║██║  ██║ ╚████╔╝ ╚██████╔╝╚██████╗
-╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝   ╚═════╝  ╚═════╝
+ ██████╗ ██╗   ██╗████████╗██████╗  ██████╗ ███████╗████████╗
+██╔═══██╗██║   ██║╚══██╔══╝██╔══██╗██╔═══██╗██╔════╝╚══██╔══╝
+██║   ██║██║   ██║   ██║   ██████╔╝██║   ██║███████╗   ██║
+██║   ██║██║   ██║   ██║   ██╔═══╝ ██║   ██║╚════██║   ██║
+╚██████╔╝╚██████╔╝   ██║   ██║     ╚██████╔╝███████║   ██║
+ ╚═════╝  ╚═════╝    ╚═╝   ╚═╝      ╚═════╝ ╚══════╝   ╚═╝
 
 ╔═ Intro ═══════════════╗
 ║ Welcome to Planet Outpost, you sneaky developer!
-║ An open-world neon driving game: missions, citizens, credits and one very bouncy truck.
+║ An open-world alien survival game by HelaO2 Studio: rovers, drones, resources and one stubborn colonist.
 ╚═══════════════════════╝
 
 ╔═ Credits ═════════════╗
-║ Planet Outpost is a remix of Bruno Simon's open-source folio-2025 (MIT license).
-║ Original ⇒ https://github.com/brunosimon/folio-2025
+║ Built on open-source foundations under the MIT license.
+║ Full attribution ships with the source in license.md.
 ╚═══════════════════════╝
 
 ╔═ Debug ═══════════════╗
@@ -33,36 +33,12 @@ const text = `
 ╔═ Three.js ════════════╗
 ║ Three.js is the library rendering this 3D world (release: ${THREE.REVISION})
 ║ https://threejs.org/
-║ It was created by mr.doob (https://x.com/mrdoob, https://github.com/mrdoob),
-║ followed by hundreds of awesome developers,
-║ one of which being Sunag (https://x.com/sea3dformat, https://github.com/sunag) who added TSL,
-║ enabling the use of both WebGL and WebGPU, making this portfolio possible.
-╚═══════════════════════╝
-
-╔═ Three.js Journey ════╗
-║ If you want to learn Three.js, I got you covered with this huge course.
-║ https://threejs-journey.com/
-║ It contains everything you need to start building awesome stuff with Three.js (and much more).
-╚═══════════════════════╝
-
-╔═ Devlogs ═════════════╗
-║ I’ve been making devlogs since the very start of this portfolio
-║ and you can find them all on my Youtube channel.
-║ https://www.youtube.com/@BrunoSimon
-╚═══════════════════════╝
-
-╔═ Source code ═════════╗
-║ The code is available on GitHub under MIT license. Even the Blender files are there, so have fun!
-║ https://github.com/brunosimon/folio-2025
-║ For security reasons, I’m not sharing the server code, but the portfolio works without it.
+║ Created by mr.doob and hundreds of awesome contributors, including Sunag whose TSL
+║ work enables both WebGL and WebGPU rendering in this game.
 ╚═══════════════════════╝
 
 ╔═ Musics ══════════════╗
-║ The music you hear was made especially for this portfolio by the awesome Kounine (Linktree).
-║ https://linktr.ee/Kounine
-║ They are now under CC0 license, meaning you can do whatever you want with them!
-║ Download them here.
-║ https://github.com/brunosimon/folio-2025/tree/main/static/sounds/musics
+║ Soundtrack by Kounine (https://linktr.ee/Kounine), released under CC0.
 ╚═══════════════════════╝
 
 ╔═ Some more links ═════╗
@@ -76,7 +52,7 @@ let finalText = ''
 let finalStyles = []
 const stylesSet = {
     letter: 'color: #ffffff; font: 400 1em monospace;',
-    pipe: 'color: #D66FFF; font: 400 1em monospace;',
+    pipe: 'color: #2de6c4; font: 400 1em monospace;',
 }
 let currentStyle = null
 for(let i = 0; i < text.length; i++)

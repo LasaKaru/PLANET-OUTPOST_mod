@@ -150,15 +150,15 @@ export class Audio
         this.playlist.songs = [
             {
                 path: 'sounds/musics/Sudo.mp3',
-                name: 'Sudo.mp3'
+                name: 'Dust Orbit'
             },
             {
                 path: 'sounds/musics/Boy.mp3',
-                name: 'Boy.mp3'
+                name: 'Low Gravity'
             },
             {
                 path: 'sounds/musics/Baguira.mp3',
-                name: 'Baguira.mp3'
+                name: 'Terraform'
             },
         ]
         this.playlist.index = (Math.floor(Date.now() / 1000 / 60 / 3) % this.playlist.songs.length) // Different music every X minutes

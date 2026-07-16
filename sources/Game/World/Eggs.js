@@ -110,7 +110,7 @@ export class Eggs
 
         this.game.missions.addCash(this.reward)
         this.game.achievements.setProgress('eggHunter', this.found.size)
-        this.game.resources?.onEggFound()
+        this.game.inventory?.onEggFound()
 
         this.game.notifications.show(
             /* html */`

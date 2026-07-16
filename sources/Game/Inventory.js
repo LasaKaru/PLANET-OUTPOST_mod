@@ -5,7 +5,7 @@ import { Game } from './Game.js'
 // energy, alien eggs (World/Eggs.js) drop bio-matter + data cores. There's
 // no spending/crafting yet -- this is collection + display only, a
 // foundation for a future crafting/base-building pass.
-export class Resources
+export class Inventory
 {
     constructor()
     {

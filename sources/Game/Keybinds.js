@@ -10,6 +10,7 @@ const REBINDABLE = [
     { name: 'cameraMode', label: 'Toggle camera' },
     { name: 'shoot', label: 'Shoot' },
     { name: 'weaponSwitch', label: 'Switch weapon' },
+    { name: 'reload', label: 'Reload' },
     { name: 'garage', label: 'Open Garage' },
     { name: 'minimapToggle', label: 'Toggle minimap' },
     { name: 'partnerToggle', label: 'Summon / bench partner' },

@@ -49,7 +49,7 @@ import { PreRenderer } from './PreRenderer.js'
 import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
-import { Resources } from './Resources.js'
+import { Inventory } from './Inventory.js'
 import { Missions } from './Missions.js'
 import { Character } from './Character.js'
 import { Enemies } from './Enemies.js'
@@ -60,6 +60,7 @@ import { Traffic } from './Traffic.js'
 import { PhotoMode } from './PhotoMode.js'
 import { Keybinds } from './Keybinds.js'
 import { ModeBar } from './ModeBar.js'
+import { CombatHud } from './CombatHud.js'
 import { OutpostMission } from './OutpostMission.js'
 import { VehicleHealth } from './VehicleHealth.js'
 import { Leaderboard } from './Leaderboard.js'
@@ -233,7 +234,7 @@ export class Game
         this.title = new Title()
         // this.monitoring = new Monitoring()
         this.world.step(1)
-        this.resources = new Resources()
+        this.inventory = new Inventory()
         this.missions = new Missions()
         this.character = new Character()
         this.enemies = new Enemies()
@@ -252,6 +253,7 @@ export class Game
         this.photoMode = new PhotoMode()
         this.keybinds = new Keybinds()
         this.modeBar = new ModeBar()
+        this.combatHud = new CombatHud()
         this.outpostMission = new OutpostMission()
         this.overlay = new Overlay()
 

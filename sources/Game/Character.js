@@ -9,10 +9,10 @@ import { heroOutfits, weaponSkins } from '../data/upgrades.js'
 // character.damageMultiplier / character.rateBonus (applied at fire time),
 // so every weapon benefits from the same upgrade tracks.
 const weaponDefinitions = {
-    blaster: { kind: 'projectile', rate: 0.2,  damage: 1, speed: 45, ttl: 1.4,  color: '#7dffea' },
-    shotgun: { kind: 'spread',     rate: 0.6,  damage: 1, speed: 40, ttl: 0.45, pellets: 5, spread: 0.22 },
-    rocket:  { kind: 'rocket',     rate: 1.1,  damage: 3, speed: 30, ttl: 2,    splashRadius: 5.5 },
-    melee:   { kind: 'melee',      rate: 0.5,  damage: 2, range: 2.3 },
+    blaster: { kind: 'projectile', rate: 0.2,  damage: 1, speed: 45, ttl: 1.4,  color: '#7dffea', mag: 12, reserve: 60, reserveMax: 120, reloadTime: 1.1 },
+    shotgun: { kind: 'spread',     rate: 0.6,  damage: 1, speed: 40, ttl: 0.45, pellets: 5, spread: 0.22, mag: 6, reserve: 24, reserveMax: 48, reloadTime: 1.7 },
+    rocket:  { kind: 'rocket',     rate: 1.1,  damage: 3, speed: 30, ttl: 2,    splashRadius: 5.5, mag: 2, reserve: 8, reserveMax: 16, reloadTime: 2.2 },
+    melee:   { kind: 'melee',      rate: 0.5,  damage: 2, range: 2.3 }, // no ammo -- swings are free
 }
 
 // The on-foot hero. Press G near the truck to hop out and explore,
@@ -54,6 +54,18 @@ export class Character
         this.weapons = { owned: [ 'blaster' ], current: 'blaster', hasTripleShot: false }
 
         this.shooting = { cooldown: 0, projectiles: [], meleeSwing: 0 }
+
+        // Per-weapon magazine + reserve. Only consumed on foot -- drive-by
+        // stays free so driving never turns into ammo management. Drone
+        // kills refund reserve ammo (grantAmmo), closing the arcade loop.
+        this.ammo = {}
+        for(const key in weaponDefinitions)
+        {
+            const definition = weaponDefinitions[key]
+            if(definition.mag)
+                this.ammo[key] = { mag: definition.mag, reserve: definition.reserve }
+        }
+        this.reloading = { active: false, timer: 0 }
 
         this.setSounds()
         this.setVisual()
@@ -223,7 +235,27 @@ export class Character
             { name: 'shoot',         categories: [ 'wandering' ], keys: [ 'Keyboard.KeyX' ] },
             { name: 'cameraMode',    categories: [ 'wandering' ], keys: [ 'Keyboard.KeyC' ] },
             { name: 'weaponSwitch',  categories: [ 'wandering' ], keys: [ 'Keyboard.KeyQ' ] },
+            { name: 'reload',        categories: [ 'wandering' ], keys: [ 'Keyboard.KeyZ' ] },
+            { name: 'weaponSlot1',   categories: [ 'wandering' ], keys: [ 'Keyboard.Digit1' ] },
+            { name: 'weaponSlot2',   categories: [ 'wandering' ], keys: [ 'Keyboard.Digit2' ] },
+            { name: 'weaponSlot3',   categories: [ 'wandering' ], keys: [ 'Keyboard.Digit3' ] },
+            { name: 'weaponSlot4',   categories: [ 'wandering' ], keys: [ 'Keyboard.Digit4' ] },
         ])
+
+        this.game.inputs.events.on('reload', (action) =>
+        {
+            if(action.active && this.active)
+                this.startReload()
+        })
+
+        for(let slot = 0; slot < 4; slot++)
+        {
+            this.game.inputs.events.on(`weaponSlot${slot + 1}`, (action) =>
+            {
+                if(action.active && this.active)
+                    this.equipSlot(slot)
+            })
+        }
 
         this.game.inputs.events.on('weaponSwitch', (action) =>
         {
@@ -395,7 +427,25 @@ export class Character
 
         const index = this.weapons.owned.indexOf(this.weapons.current)
         this.weapons.current = this.weapons.owned[(index + 1) % this.weapons.owned.length]
+        this.reloading.active = false
         this.updateWeaponHud()
+        this.game.combatHud?.updateAmmo()
+    }
+
+    // Slot order matches the 1-4 HUD chips (and the number keys)
+    static WEAPON_SLOTS = [ 'blaster', 'shotgun', 'rocket', 'melee' ]
+
+    equipSlot(slotIndex)
+    {
+        const key = Character.WEAPON_SLOTS[slotIndex]
+
+        if(!key || !this.weapons.owned.includes(key) || this.weapons.current === key)
+            return
+
+        this.weapons.current = key
+        this.reloading.active = false
+        this.updateWeaponHud()
+        this.game.combatHud?.updateAmmo()
     }
 
     unlockWeapon(name)
@@ -498,14 +548,29 @@ export class Character
 
     shoot()
     {
-        if(this.shooting.cooldown > 0)
+        if(this.shooting.cooldown > 0 || this.reloading.active)
             return
 
         const weaponKey = this.active ? this.weapons.current : 'blaster' // drive-by is always the blaster
         const weapon = weaponDefinitions[weaponKey]
 
+        // Ammo gate (on foot only; melee has no mag)
+        const ammo = this.active ? this.ammo[weaponKey] : null
+        if(ammo)
+        {
+            if(ammo.mag <= 0)
+            {
+                this.startReload()
+                return
+            }
+
+            ammo.mag--
+            this.game.combatHud?.updateAmmo()
+        }
+
         this.shooting.cooldown = Math.max(0.08, weapon.rate - this.rateBonus)
         this.shooting.count = (this.shooting.count ?? 0) + 1
+        this.game.combatHud?.onShoot()
 
         const damage = weapon.damage * this.damageMultiplier
 
@@ -562,6 +627,65 @@ export class Character
     {
         this.game.enemies?.damageArea(position, splashRadius, damage)
         this.game.explosions.explode(position, splashRadius, 3, false)
+    }
+
+    // --- Ammo ---
+
+    startReload()
+    {
+        const weaponKey = this.weapons.current
+        const weapon = weaponDefinitions[weaponKey]
+        const ammo = this.ammo[weaponKey]
+
+        if(this.reloading.active || !ammo || ammo.mag >= weapon.mag || ammo.reserve <= 0)
+            return
+
+        this.reloading.active = true
+        this.reloading.timer = weapon.reloadTime
+        this.game.combatHud?.updateAmmo()
+    }
+
+    finishReload()
+    {
+        this.reloading.active = false
+
+        const weaponKey = this.weapons.current
+        const weapon = weaponDefinitions[weaponKey]
+        const ammo = this.ammo[weaponKey]
+
+        if(!ammo)
+            return
+
+        const needed = weapon.mag - ammo.mag
+        const taken = Math.min(needed, ammo.reserve)
+        ammo.mag += taken
+        ammo.reserve -= taken
+        this.game.combatHud?.updateAmmo()
+    }
+
+    // Drone kills refund reserve ammo, so fighting feeds more fighting
+    grantAmmo()
+    {
+        for(const key in this.ammo)
+        {
+            const weapon = weaponDefinitions[key]
+            const bonus = key === 'blaster' ? 6 : key === 'shotgun' ? 2 : 1
+            this.ammo[key].reserve = Math.min(weapon.reserveMax, this.ammo[key].reserve + bonus)
+        }
+
+        this.game.combatHud?.updateAmmo()
+    }
+
+    getAmmoState()
+    {
+        const weaponKey = this.active ? this.weapons.current : 'blaster'
+        const ammo = this.ammo[weaponKey]
+        return {
+            weaponKey,
+            mag: ammo?.mag ?? null,
+            reserve: ammo?.reserve ?? null,
+            reloading: this.reloading.active,
+        }
     }
 
     damage(amount)
@@ -625,6 +749,14 @@ export class Character
 
         this.jumpCooldown = Math.max(0, this.jumpCooldown - delta)
         this.shooting.cooldown = Math.max(0, this.shooting.cooldown - delta)
+
+        // Reload timer
+        if(this.reloading.active)
+        {
+            this.reloading.timer -= delta
+            if(this.reloading.timer <= 0)
+                this.finishReload()
+        }
 
         // Buffered: a shot requested during cooldown fires as soon as it ends
         if(this.wantsToShoot && this.shooting.cooldown === 0)
